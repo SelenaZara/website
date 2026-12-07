@@ -1,0 +1,35 @@
+{{define "content"}}
+<section class="hero">
+    <h1>Hi, I'm {{.SiteName}} 👋</h1>
+    <p>My games, tools, notes and experiments, all in one place.</p>
+</section>
+
+<section class="titles">
+    {{range .Tiles}}
+    <a class="tile" href="/category/{{.Slug}}">
+        <span class="emoji">{{.Emoji}}</span>
+        <h2>{{.Name}}</h2>
+        <p>{{.Blurb}}</p>
+        <small>{{.Count}} project{{if ne .Count 1}}s{{end}}</small>
+    </a>
+    {{end}}
+    <a class="tile money" href="/money">
+        <span class="emoji">💰</span>
+        <h2>Money</h2>
+        <p>Guides to earn with apps like Macadam and ShopBack.</p>
+        <small>Referral guides</small>
+    </a>
+</section>
+
+<section>
+    <h2 class="section-title">Featured</h2>
+    <div class="cards">
+        {{range .Featured}}
+    <a class="card" href="{{.URL}}" target="_blank" rel="noopener">
+        <h3>{{.Title}}</h3>
+        <p>{{.Summary}}</p>
+    </a>
+    {{end}}
+    </div>
+</section>
+{{end}}

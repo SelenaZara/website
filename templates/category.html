@@ -1,0 +1,41 @@
+{{define "content"}}
+<section class="hero small">
+    <h1>{{.Cat.Emoji}} {{.Cat.Name}}</h1>
+    <p>{{.Cat.Blurb}}</p>
+</section>
+
+<form class="search" method="get" action="/category/{{.Cat.Slug}}">
+    <input type="search" name="q" value="{{.Query}}" placeholder="Search {{.Cat.Name}}…">
+    {{if .Tag}}<input type="hidden" name="tag" value="{{.Tag}}">{{end}}
+    <button type="submit">Search</button>
+</form>
+
+{{if .Tags}}
+<div class="tags">
+    {{range .Tags}}<a class="tag {{if .On}}on{{end}}" href="{{.URL}}">{{.Name}}</a>{{end}}
+</div>
+{{end}}
+
+<p class="count">{{.Total}} project{{if ne .Total 1}}s{{end}}</p>
+
+<ul class="rows">
+    {{range .Projects}}
+    <li>
+        <a href="{{.URL}}" target="_blank" rel="noopener">
+            <strong>{{.Title}}</strong>
+            <span>{{.Summary}}</span>
+        </a>
+    </li>
+    {{else}}
+    <li class="empty">Nothing found yet.</li>
+    {{end}}
+</ul>
+
+{{if gt .TotalPages 1}}
+<div class="pager">
+    {{if .PrevURL}}<a href="{{.PrevURL}}">← Prev</a>{{end}}
+    <span>Page {{.Page}} of {{.TotalPages}}</span>
+    {{if .NextURL}}<a href="{{.NextURL}}">Next →</a>{{end}}
+</div>
+{{end}}
+{{end}}

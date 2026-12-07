@@ -1,0 +1,20 @@
+{{define "content"}}
+<section class="hero small">
+    <h1> Money</h1>
+    <p>Simple guides to earn with apps. Use my referral code and we both get a reward.</p>
+</section>
+
+<div class="guides">
+    {{range .Guides}}
+    <article class="guide">
+        <h2>{{.Name}}</h2>
+        <p class="reward">{{.Reward}}</p>
+        <p>{{.Intro}}</p>
+        <ol>{{range .Steps}}<li>{{.}}</li>{{end}}</ol>
+        <p class="code">Referral code: <strong>{{.Code}}</strong></p>
+        <a class="btn" href="{{.Link}}" target="_blank" rel="noopener sponsored">Get started</a>
+    </article>
+    {{end}}
+</div>
+<p class="note">Referral links: I may receive a reward when you sign up with my code.</p>
+{{end}}

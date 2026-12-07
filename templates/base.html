@@ -1,0 +1,27 @@
+{{define "base"}}<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{.Title}} · {{.SiteName}}</title>
+        <link rel="stylesheet" href="/static/style.css">
+    </head>
+    <body>
+        <header class="top">
+            <a class="logo" href="/">{{.SiteName}}</a>
+            <nav>
+                {{$active := .Active}}
+                {{range .Nav}}<a href="/category/{{.Slug}}" class="{{if eq $active .Slug}}on{{end}}">{{.Name}}</a>{{end}}
+                <a href="/money" class="{{if eq $active "money"}}on{{end}}">Money</a>
+            </nav>
+            <a class="coffee" href="{{.CoffeeURL}}" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        </header>
+
+        <main>{{template "content" .}}</main>
+
+        <footer>
+            <!-- Step 2: the visitor counter (online now / today / total) goes here -->
+            <p>© {{.SiteName}} · Built with Go</p>
+        </footer>
+    </body>
+</html>{{end}}
