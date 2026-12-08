@@ -42,3 +42,5 @@ button,.btn{background:var(--accent);color:#fff;border:0;padding:.6rem 1.1rem;bo
 .code{background:var(--bg);border:1px dashed var(--accent);padding:.5rem .8rem;border-radius:10px}
 .note,footer{color:var(--muted);font-size:.85rem;text-align:center}
 footer{padding:2rem 1rem}
+.stats{color:var(--accent)}
+footer a{text-decoration:underline}

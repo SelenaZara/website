@@ -21,6 +21,8 @@
 
         <footer>
             <!-- Step 2: the visitor counter (online now / today / total) goes here -->
+            {{if .Stats.Total}}<p class="stats">🟢 {{.Stats.Online}} online · {{.Stats.Today}} visits today · {{.Stats.Total}} total</p>{{end}}
+            <p>Contact: <a href="mailto:selenazara200@gmail.com">selenazara200@gmail.com</a></p>
             <p>© {{.SiteName}} · Built with Go</p>
         </footer>
     </body>

@@ -38,7 +38,7 @@ var categories = []Category{
 
 // Sample data so the site runs before the database exists.
 // Replace with your real projects (or load them from the DB in step 2).
-var projects = []Project{
+var sampleProjects = []Project{
 	{1, "Sample Game", "A placeholder game card. Replace me with a real game.", "games", []string{"go", "browser"}, "https://github.com/SelenaZara", true},
 	{2, "Exam Timetabling", "A scheduling tool for exam timetables.", "research-tools", []string{"scheduling", "optimization"}, "https://github.com/SelenaZara", true},
 	{3, "Research Notes", "A placeholder knowledge entry.", "knowledge", []string{"notes"}, "https://github.com/SelenaZara", false},
@@ -53,16 +53,24 @@ var moneyGuides = []MoneyGuide{
 		Reward: "RM35 after you finish the task",
 		Intro:  "Sign up with my referral code and complete the starter task to get the reward.",
 		Steps:  []string{"Download the app", "Sign up using my referral code", "Complete the task", "Receive your reward"},
-		Code:   "YOUR-MACADAM-CODE",
-		Link:   "#",
+		Code:   "Y55M8N",
+		Link:   "https://macadam.app/i/y55m8n?v=1",
 	},
 	{
 		Name:   "ShopBack",
 		Reward: "Reward after you finish the tasks",
 		Intro:  "Use my referral code when you sign up, then complete the required tasks.",
 		Steps:  []string{"Download the app", "Sign up using my referral code", "Complete the tasks", "Receive your reward"},
-		Code:   "YOUR-SHOPBACK-CODE",
-		Link:   "#",
+		Code:   "e5cscM",
+		Link:   "https://app.shopback.com/mKGQx03Yl8b",
+	},
+	{
+		Name:   "Higgsfield AI",
+		Reward: "Generate AI videos for your own use",
+		Intro:  "This link gives no bonus or discount; it only supports me. The benefit for you is being able to generate AI videos for yourself.",
+		Steps:  []string{"Open my link", "Create an account", "Pick a video tool", "Generate your video"},
+		Code:   "",
+		Link:   "https://higgsfield.ai?fpr=nadia-a27297",
 	},
 }
 

@@ -16,8 +16,9 @@ var templateFS embed.FS
 var staticFS embed.FS
 
 const (
-	siteName  = "Selena Zara"
-	coffeeURL = "https://buymeacoffee.com/selenazara"
+	siteName     = "Selena Zara"
+	coffeeURL    = "https://buymeacoffee.com/selenazara"
+	contactEmail = "selenazara200@gmail.com"
 )
 
 var pages = map[string]*template.Template{}
@@ -31,6 +32,7 @@ func loadTemplates() {
 
 func main() {
 	loadTemplates()
+	initDB()
 
 	mux := http.NewServeMux()
 	sub, _ := fs.Sub(staticFS, "static")
@@ -46,5 +48,5 @@ func main() {
 		port = "8080"
 	}
 	log.Println("listening on :" + port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	log.Fatal(http.ListenAndServe(":"+port, countVisits(mux)))
 }

@@ -17,10 +17,11 @@ type Base struct {
 	Title     string
 	Nav       []Category
 	Active    string
+	Stats     Stats
 }
 
 func newBase(title, active string) Base {
-	return Base{SiteName: siteName, CoffeeURL: coffeeURL, Title: title, Nav: categories, Active: active}
+	return Base{SiteName: siteName, CoffeeURL: coffeeURL, Title: title, Nav: categories, Active: active, Stats: currentStats()}
 }
 
 func render(w http.ResponseWriter, name string, data any) {
@@ -38,7 +39,7 @@ type tile struct {
 func homeHandler(w http.ResponseWriter, r *http.Request) {
 	counts := map[string]int{}
 	var featured []Project
-	for _, p := range projects {
+	for _, p := range allProjects() {
 		counts[p.Category]++
 		if p.Featured {
 			featured = append(featured, p)
@@ -70,7 +71,7 @@ func categoryHandler(w http.ResponseWriter, r *http.Request) {
 
 	tagSet := map[string]bool{}
 	var matched []Project
-	for _, p := range projects {
+	for _, p := range allProjects() {
 		if p.Category != cat.Slug {
 			continue
 		}
