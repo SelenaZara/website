@@ -18,15 +18,15 @@ var staticFS embed.FS
 const (
 	siteName     = "Selena Zara"
 	coffeeURL    = "https://buymeacoffee.com/selenazara"
+	githubURL    = "https://github.com/SelenaZara/my-public-website"
 	contactEmail = "selenazara200@gmail.com"
 )
 
 var pages = map[string]*template.Template{}
 
 func loadTemplates() {
-	for _, name := range []string{"home", "category", "money"} {
-		t := template.Must(template.ParseFS(templateFS, "templates/base.html", "templates/"+name+".html"))
-		pages[name] = t
+	for _, name := range []string{"home", "category", "money", "about"} {
+		pages[name] = template.Must(template.ParseFS(templateFS, "templates/base.html", "templates/"+name+".html"))
 	}
 }
 
@@ -40,6 +40,8 @@ func main() {
 
 	mux.HandleFunc("GET /{$}", homeHandler)
 	mux.HandleFunc("GET /money", moneyHandler)
+	mux.HandleFunc("GET /about", aboutHandler)
+	mux.HandleFunc("GET /search", searchHandler)
 	mux.HandleFunc("GET /category/{slug}", categoryHandler)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 

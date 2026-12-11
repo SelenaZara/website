@@ -74,8 +74,8 @@ func seedProjects(ctx context.Context) {
 	}
 	for _, p := range sampleProjects {
 		_, err := db.ExecContext(ctx,
-			`INSERT INTO projects (title, summary, category, tags, url, featured) VALUES ($1,$2,$3,$4,$5,$6)`,
-			p.Title, p.Summary, p.Category, strings.Join(p.Tags, ","), p.URL, p.Featured)
+			`INSERT INTO projects (title, summary, category, tags, url, featured, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+			p.Title, p.Summary, p.Category, strings.Join(p.Tags, ","), p.URL, p.Featured, p.CreatedAt)
 		if err != nil {
 			log.Println("seed:", err)
 		}
@@ -87,7 +87,7 @@ func dbProjects() ([]Project, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	rows, err := db.QueryContext(ctx,
-		`SELECT id, title, summary, category, tags, url, featured FROM projects ORDER BY created_at DESC, id DESC`)
+		`SELECT id, title, summary, category, tags, url, featured, created_at FROM projects ORDER BY created_at DESC, id DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -96,7 +96,7 @@ func dbProjects() ([]Project, error) {
 	for rows.Next() {
 		var p Project
 		var tags string
-		if err := rows.Scan(&p.ID, &p.Title, &p.Summary, &p.Category, &tags, &p.URL, &p.Featured); err != nil {
+		if err := rows.Scan(&p.ID, &p.Title, &p.Summary, &p.Category, &tags, &p.URL, &p.Featured, &p.CreatedAt); err != nil {
 			return nil, err
 		}
 		for _, t := range strings.Split(tags, ",") {

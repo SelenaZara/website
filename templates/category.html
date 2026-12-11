@@ -1,41 +1,49 @@
 {{define "content"}}
-<section class="hero small">
-    <h1>{{.Cat.Emoji}} {{.Cat.Name}}</h1>
-    <p>{{.Cat.Blurb}}</p>
+<section class="hero">
+    <p class="crumb"><a href="/">Home</a> / {{.Crumb}}</p>
+    <h1>{{.Heading}}</h1>
+    <p class="lead">{{.Intro}}</p>
 </section>
 
-<form class="search" method="get" action="/category/{{.Cat.Slug}}">
-    <input type="search" name="q" value="{{.Query}}" placeholder="Search {{.Cat.Name}}…">
+<form class="filters" method="get" action="{{.BasePath}}">
+    <input type="search" name="q" value="{{.Query}}" placeholder="{{.Placeholder}}" aria-label="{{.PlaceHolder}}">
     {{if .Tag}}<input type="hidden" name="tag" value="{{.Tag}}">{{end}}
-    <button type="submit">Search</button>
+    <select name="sort" onchange="this.form.submit()" aria-label="Sort">
+        <option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Newest first</option>
+        <option value="oldest" {{if eq .Sort "oldest"}}selected{{end}}>Oldest first</option>
+        <option value="az" {{if eq .Sort "az"}}selected{{end}}>A to Z</option>
+    </select>
 </form>
 
 {{if .Tags}}
 <div class="tags">
-    {{range .Tags}}<a class="tag {{if .On}}on{{end}}" href="{{.URL}}">{{.Name}}</a>{{end}}
+    {{range .Tags}}<a class="chip {{if .Current}}on{{end}}" href="{{.URL}}">{{.Label}}</a>{{end}}
 </div>
 {{end}}
 
-<p class="count">{{.Total}} project{{if ne .Total 1}}s{{end}}</p>
+<p class="showing">{{if .Total}}Showing {{.From}} to {{.To}} of {{.Total}} {{.Unit}}{{else}}Nothing found yet.{{end}}</p>
 
-<ul class="rows">
-    {{range .Projects}}
+{{if .Rows}}
+<ul class="list">
+    {{range .Rows}}
     <li>
         <a href="{{.URL}}" target="_blank" rel="noopener">
-            <strong>{{.Title}}</strong>
-            <span>{{.Summary}}</span>
+            <span class="rtext"><strong>{{.Title}}</strong><span>{{.Summary}}</span></<span class="pill">{{.Pill}}</span>
+            <time>{{.CreatedAt.Format "2 Jan 2006"}}</time>
         </a>
     </li>
-    {{else}}
-    <li class="empty">Nothing found yet.</li>
     {{end}}
 </ul>
+{{end}}
 
-{{if gt .TotalPages 1}}
-<div class="pager">
-    {{if .PrevURL}}<a href="{{.PrevURL}}">← Prev</a>{{end}}
-    <span>Page {{.Page}} of {{.TotalPages}}</span>
-    {{if .NextURL}}<a href="{{.NextURL}}">Next →</a>{{end}}
-</div>
+{{if .Pages}}
+<nav class="pager" aria-label="Pages">
+    {{range .Pages}}
+    {{if .Gap}}<span class="gap">…</span>
+    {{else if .Disabled}}<span class="pg off">{{.Label}}</span>
+    {{else if .Current}}<span class="pg on" aria-current="page">{{.Label}}</span>
+    {{else}}<a class="pg" href="{{.URL}}">{{.Label}}</a>{{end}}
+    {{end}}
+</nav>
 {{end}}
 {{end}}

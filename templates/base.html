@@ -3,27 +3,54 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{{.Title}} · {{.SiteName}}</title>
+        <title>{{.Title}}</title>
+        <meta name="description" content="{{.Description}}">
+        <meta property="og:title" content="{{.Title}}">
+        <meta property="og:description" content="{{.Description}}">
+        <meta property="og:type" content="website">
+        <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/static/style.css">
     </head>
     <body>
-        <header class="top">
-            <a class="logo" href="/">{{.SiteName}}</a>
-            <nav>
-                {{$active := .Active}}
-                {{range .Nav}}<a href="/category/{{.Slug}}" class="{{if eq $active .Slug}}on{{end}}">{{.Name}}</a>{{end}}
-                <a href="/money" class="{{if eq $active "money"}}on{{end}}">Money</a>
+        <header class="top wrap">
+            <a class="brand" href="/" aria-label="SelenaZara home">
+            <img src="/static/logo.svg" alt="" width="68" height="44">
+            <span class="wordmark">SELENA<b>ZARA</b></span>
+            </a>
+            <nav aria-label="Main">
+            {{$a := .Active}}
+            {{range .Nav}}<a href="/category/{{.Slug}}" {{if eq $a .Slug}}class="on"{{end}}>{{.Name}}</a>{{end}}
+            <a href="/money" {{if eq $a "money"}}class="on"{{end}}>Money</a>
+            <a class="btn yellow" href="{{.CoffeeURL}}" target="_blank" rel="noopener">Buy me a coffee</a>
             </nav>
-            <a class="coffee" href="{{.CoffeeURL}}" target="_blank" rel="noopener">☕ Buy me a coffee</a>
         </header>
 
-        <main>{{template "content" .}}</main>
+        <main class="wrap">{{template "content" .}}</main>
 
-        <footer>
-            <!-- Step 2: the visitor counter (online now / today / total) goes here -->
-            {{if .Stats.Total}}<p class="stats">🟢 {{.Stats.Online}} online · {{.Stats.Today}} visits today · {{.Stats.Total}} total</p>{{end}}
-            <p>Contact: <a href="mailto:selenazara200@gmail.com">selenazara200@gmail.com</a></p>
-            <p>© {{.SiteName}} · Built with Go</p>
+        <div class="wrap">{{template "stats" .}}</div>
+
+        <footer class="wrap">
+            <span>© {{.Year}} {{.SiteName}}</span>
+            <nav aria-label="Footer">
+            <a href="/about">About</a>
+            <a href="{{.GithubURL}}" target="_blank" rel="noopener">GitHub</a>
+            <a href="mailto:{{.Email}}">{{.Email}}</a>
+            <a href="{{.CoffeeURL}}" target="_blank" rel="noopener">Buy me a coffee</a>
+            </nav>
         </footer>
     </body>
 </html>{{end}}
+
+{{define "stats"}}<section class="visitors" aria-label="Total visitors">
+    <h2>Total Visitors</h2>
+    <dl>
+        <div><dt>Online users now</dt><dd>{{if .Stats.Enabled}}{{.Stats.Online}}{{else}}–{{end}}</dd></div>
+        <div><dt>Today’s visitors</dt><dd>{{if .Stats.Enabled}}{{.Stats.Today}}{{else}}–{{end}}</dd></div>
+        <div><dt>Total visitors</dt><dd>{{if .Stats.Enabled}}{{.Stats.Total}}{{else}}–{{end}}</dd></div>
+    </dl>
+</section>{{end}}
+
+{{define "disclosure"}}<p class="disclosure">Disclosure: these are referral links. I may earn a reward if you sign up, at no extra cost to you. Rewards, amounts and conditions are set by each app and can change, so check the app’s own terms.</p>{{end}}

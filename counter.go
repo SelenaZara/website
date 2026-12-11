@@ -12,9 +12,10 @@ import (
 
 // Stats are the numbers shown in the footer.
 type Stats struct {
-	Online int64 // active in the last 5 minutes
-	Today  int64 // visits today (Malaysia time)
-	Total  int64 // visits all time
+	Online  int64 // active in the last 5 minutes
+	Today   int64 // visits today (Malaysia time)
+	Total   int64 // visits all time
+	Enabled bool  // false when there is no database
 }
 
 const myToday = `(now() AT TIME ZONE 'Asia/Kuala_Lumpur')::date`
@@ -24,6 +25,7 @@ func currentStats() Stats {
 	if db == nil {
 		return s
 	}
+	s.Enabled = true
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	db.QueryRowContext(ctx,

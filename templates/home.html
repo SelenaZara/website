@@ -1,35 +1,55 @@
 {{define "content"}}
-<section class="hero">
-    <h1>Hi, I'm {{.SiteName}} 👋</h1>
-    <p>My games, tools, notes and experiments, all in one place.</p>
+<section class="hero big">
+    <p class="eyebrow">PORTFOLIO</p>
+    <h1>Things I build, play with and ship.</h1>
+    <p class="lead">Games, research tools, knowledge, experiments and ways to earn, all in one place.</p>
+    <form class="searchbar" action="/search" method="get">
+        <input type="search" name="q" placeholder="Search all projects" aria-label="Search all projects">
+        <button class="btn cyan" type="submit">Search</button>
+    </form>
 </section>
 
-<section class="titles">
+<h2 class="section-title">Browse by category</h2>
+<section class="tiles">
     {{range .Tiles}}
-    <a class="tile" href="/category/{{.Slug}}">
-        <span class="emoji">{{.Emoji}}</span>
-        <h2>{{.Name}}</h2>
+    <a class="tile" href="{{.URL}}">
+        <span class="icon i-{{.Slug}}"></span>
+        <h3>{{.Name}}</h3>
         <p>{{.Blurb}}</p>
-        <small>{{.Count}} project{{if ne .Count 1}}s{{end}}</small>
+        <span class="more">{{.Text}} →</span>
     </a>
     {{end}}
-    <a class="tile money" href="/money">
-        <span class="emoji">💰</span>
-        <h2>Money</h2>
-        <p>Guides to earn with apps like Macadam and ShopBack.</p>
-        <small>Referral guides</small>
-    </a>
 </section>
 
-<section>
-    <h2 class="section-title">Featured</h2>
-    <div class="cards">
-        {{range .Featured}}
-    <a class="card" href="{{.URL}}" target="_blank" rel="noopener">
+<section class="moneybox">
+    <h2>Make money with apps</h2>
+    <p class="lead">Simple step-by-step guides to earn rewards with apps I use. Start with these. More apps coming soon.</p>
+    <div class="mcards">
+        {{range .Guides}}
+        <article class="mcard">
+            <span class="pill">Referral</span>
+            <h3>{{.Name}}</h3>
+            <p>{{.Card}}</p>
+            <p class="reward">{{.CardReward}}</p>
+            {{if .Code}}<p class="codeline">Code: <strong>{{.Code}}</strong></p>{{end}}
+            <a class="btn cyan" href="/money">See the steps</a>
+        </article>
+        {{end}}
+    </div>
+    {{template "disclosure" .}}
+</section>
+
+<h2 class="section-title">Featured</h2>
+<section class="cards">
+    {{range .Featured}}
+    <a class="fcard" href="{{.URL}}" target="_blank" rel="noopener">
+        <div class="thumb t-{{.Slug}}"></div>
+        <span class="pill">{{.Label}}</span>
         <h3>{{.Title}}</h3>
         <p>{{.Summary}}</p>
     </a>
+    {{else}}
+    <p class="muted">Featured projects will appear here.</p>
     {{end}}
-    </div>
 </section>
 {{end}}
