@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{.Title}}</title>
         <meta name="description" content="{{.Description}}">
+        {{if .GoogleVerify}}<meta name="google-site-verification" content="{{.GoogleVerify}}">{{end}}
         <meta property="og:title" content="{{.Title}}">
         <meta property="og:description" content="{{.Description}}">
         <meta property="og:type" content="website">
@@ -14,34 +15,34 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Silkscreen:wght@700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="/static/style.css">
     </head>
-    <body>
-        <header class="top wrap">
-            <a class="brand" href="/" aria-label="SelenaZara home">
+<body>
+    <header class="top wrap">
+        <a class="brand" href="/" aria-label="SelenaZara home">
             <img src="/static/logo.svg" alt="" width="68" height="44">
             <span class="wordmark">SELENA<b>ZARA</b></span>
-            </a>
-            <nav aria-label="Main">
+        </a>
+        <nav aria-label="Main">
             {{$a := .Active}}
             {{range .Nav}}<a href="/category/{{.Slug}}" {{if eq $a .Slug}}class="on"{{end}}>{{.Name}}</a>{{end}}
             <a href="/money" {{if eq $a "money"}}class="on"{{end}}>Money</a>
             <a class="btn yellow" href="{{.CoffeeURL}}" target="_blank" rel="noopener">Buy me a coffee</a>
-            </nav>
-        </header>
+        </nav>
+    </header>
 
-        <main class="wrap">{{template "content" .}}</main>
+    <main class="wrap">{{template "content" .}}</main>
 
-        <div class="wrap">{{template "stats" .}}</div>
+    <div class="wrap">{{template "stats" .}}</div>
 
-        <footer class="wrap">
-            <span>© {{.Year}} {{.SiteName}}</span>
-            <nav aria-label="Footer">
+    <footer class="wrap">
+        <span>© {{.Year}} {{.SiteName}}</span>
+        <nav aria-label="Footer">
             <a href="/about">About</a>
             <a href="{{.GithubURL}}" target="_blank" rel="noopener">GitHub</a>
             <a href="mailto:{{.Email}}">{{.Email}}</a>
             <a href="{{.CoffeeURL}}" target="_blank" rel="noopener">Buy me a coffee</a>
-            </nav>
-        </footer>
-    </body>
+        </nav>
+    </footer>
+</body>
 </html>{{end}}
 
 {{define "stats"}}<section class="visitors" aria-label="Total visitors">

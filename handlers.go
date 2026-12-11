@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,16 +15,17 @@ const pageSize = 8
 
 // Base holds what every page needs (header, footer, visitor card).
 type Base struct {
-	SiteName    string
-	CoffeeURL   string
-	GithubURL   string
-	Email       string
-	Year        int
-	Title       string
-	Description string
-	Nav         []Category
-	Active      string
-	Stats       Stats
+	SiteName     string
+	CoffeeURL    string
+	GithubURL    string
+	Email        string
+	Year         int
+	Title        string
+	Description  string
+	Nav          []Category
+	Active       string
+	Stats        Stats
+	GoogleVerify string
 }
 
 func newBase(title, desc, active string) Base {
@@ -31,6 +33,7 @@ func newBase(title, desc, active string) Base {
 		SiteName: siteName, CoffeeURL: coffeeURL, GithubURL: githubURL, Email: contactEmail,
 		Year: time.Now().Year(), Title: title, Description: desc,
 		Nav: categories, Active: active, Stats: currentStats(),
+		GoogleVerify: os.Getenv("GOOGLE_SITE_VERIFICATION"),
 	}
 }
 

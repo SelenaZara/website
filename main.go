@@ -43,6 +43,8 @@ func main() {
 	mux.HandleFunc("GET /about", aboutHandler)
 	mux.HandleFunc("GET /search", searchHandler)
 	mux.HandleFunc("GET /category/{slug}", categoryHandler)
+	mux.HandleFunc("GET /robots.txt", robotsHandler)
+	mux.HandleFunc("GET /sitemap.xml", sitemapHandler)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 
 	port := os.Getenv("PORT") // Render sets this
