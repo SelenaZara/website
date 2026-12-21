@@ -21,6 +21,20 @@
     {{end}}
 </section>
 
+<h2 class="section-title">Featured</h2>
+<section class="cards">
+    {{range .Featured}}
+    <a class="fcard" href="{{.Href}}"{{if .External}} target="_blank" rel="noopener"{{end}}>
+        {{if .Image}}<img class="thumb-img" src="{{.Image}}" alt="Illustration of {{.Title}}" width="640" height="360" loading="lazy">{{else}}<div class="thumb t-{{.CatSlug}}"></div>{{end}}
+        <span class="pill">{{.Label}}</span>
+        <h3>{{.Title}}</h3>
+        <p>{{.Summary}}</p>
+    </a>
+    {{else}}
+    <p class="muted">Featured projects will appear here.</p>
+    {{end}}
+</section>
+
 <section class="moneybox">
     <h2>Make money with apps</h2>
     <p class="lead">Simple step-by-step guides to earn rewards with apps I use. Start with these. More apps coming soon.</p>
@@ -28,7 +42,7 @@
         {{range .Guides}}
         <article class="mcard">
             <span class="pill">Referral</span>
-            <h3>{{.Name}}</h3>
+            <h3 class="brandline">{{template "logo" .}}<span>{{.Name}}</span></h3>
             <p>{{.Card}}</p>
             <p class="reward">{{.CardReward}}</p>
             {{if .Code}}<p class="codeline">Code: <strong>{{.Code}}</strong></p>{{end}}
@@ -37,19 +51,5 @@
         {{end}}
     </div>
     {{template "disclosure" .}}
-</section>
-
-<h2 class="section-title">Featured</h2>
-<section class="cards">
-    {{range .Featured}}
-    <a class="fcard" href="{{.URL}}" target="_blank" rel="noopener">
-        <div class="thumb t-{{.Slug}}"></div>
-        <span class="pill">{{.Label}}</span>
-        <h3>{{.Title}}</h3>
-        <p>{{.Summary}}</p>
-    </a>
-    {{else}}
-    <p class="muted">Featured projects will appear here.</p>
-    {{end}}
 </section>
 {{end}}

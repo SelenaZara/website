@@ -16,15 +16,27 @@ var db *sql.DB // nil when DATABASE_URL is not set (the site then uses sample da
 var schema = []string{
 	`CREATE TABLE IF NOT EXISTS projects (
 		id         SERIAL PRIMARY KEY,
+		slug       TEXT NOT NULL DEFAULT '',
 		title      TEXT NOT NULL,
 		summary    TEXT NOT NULL DEFAULT '',
 		category   TEXT NOT NULL,
 		tags       TEXT NOT NULL DEFAULT '',
 		url        TEXT NOT NULL DEFAULT '',
 		featured   BOOLEAN NOT NULL DEFAULT FALSE,
+		audience   TEXT NOT NULL DEFAULT '',
+		highlights TEXT NOT NULL DEFAULT '',
+		image      TEXT NOT NULL DEFAULT '',
+		note       TEXT NOT NULL DEFAULT '',
 		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	)`,
+	// For databases created by an earlier version of this file:
+	`ALTER TABLE projects ADD COLUMN IF NOT EXISTS slug       TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE projects ADD COLUMN IF NOT EXISTS audience   TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE projects ADD COLUMN IF NOT EXISTS highlights TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image      TEXT NOT NULL DEFAULT ''`,
+	`ALTER TABLE projects ADD COLUMN IF NOT EXISTS note       TEXT NOT NULL DEFAULT ''`,
 	`CREATE INDEX IF NOT EXISTS projects_category_idx ON projects(category)`,
+	`CREATE UNIQUE INDEX IF NOT EXISTS projects_slug_idx ON projects(category, slug) WHERE slug <> ''`,
 	`CREATE TABLE IF NOT EXISTS visits_daily (
 		day   DATE PRIMARY KEY,
 		count BIGINT NOT NULL DEFAULT 0
@@ -48,7 +60,7 @@ func initDB() {
 	d.SetMaxOpenConns(5)
 	d.SetConnMaxLifetime(5 * time.Minute)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second) // Neon may need to wake up
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second) // Neon may need to wake up
 	defer cancel()
 	if err := d.PingContext(ctx); err != nil {
 		log.Fatal("ping db: ", err)
@@ -66,28 +78,34 @@ func initDB() {
 	}
 }
 
-// seedProjects inserts the sample projects once (only if the table is empty).
+// seedProjects adds starting projects (sampleProjects in data.go) that are not in the database yet.
+// It is safe to run again: a project that already exists (same category and slug) is skipped.
 func seedProjects(ctx context.Context) {
-	var n int
-	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM projects`).Scan(&n); err != nil || n > 0 {
-		return
-	}
+	added := 0
 	for _, p := range sampleProjects {
-		_, err := db.ExecContext(ctx,
-			`INSERT INTO projects (title, summary, category, tags, url, featured, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-			p.Title, p.Summary, p.Category, strings.Join(p.Tags, ","), p.URL, p.Featured, p.CreatedAt)
+		res, err := db.ExecContext(ctx,
+			`INSERT INTO projects (slug, title, summary, category, tags, url, featured, audience, highlights, image, note, created_at)
+			 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+			 ON CONFLICT (category, slug) WHERE slug <> '' DO NOTHING`,
+			p.Slug, p.Title, p.Summary, p.Category, strings.Join(p.Tags, ","), p.URL, p.Featured,
+			p.Audience, strings.Join(p.Highlights, "\n"), p.Image, p.Note, p.CreatedAt)
 		if err != nil {
 			log.Println("seed:", err)
+			continue
+		}
+		if n, _ := res.RowsAffected(); n > 0 {
+			added++
 		}
 	}
-	log.Println("seeded sample projects")
+	log.Printf("seed: added %d project(s)", added)
 }
 
 func dbProjects() ([]Project, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	rows, err := db.QueryContext(ctx,
-		`SELECT id, title, summary, category, tags, url, featured, created_at FROM projects ORDER BY created_at DESC, id DESC`)
+		`SELECT id, slug, title, summary, category, tags, url, featured, audience, highlights, image, note, created_at
+		 FROM projects ORDER BY created_at DESC, id DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -95,13 +113,19 @@ func dbProjects() ([]Project, error) {
 	var out []Project
 	for rows.Next() {
 		var p Project
-		var tags string
-		if err := rows.Scan(&p.ID, &p.Title, &p.Summary, &p.Category, &tags, &p.URL, &p.Featured, &p.CreatedAt); err != nil {
+		var tags, highlights string
+		if err := rows.Scan(&p.ID, &p.Slug, &p.Title, &p.Summary, &p.Category, &tags, &p.URL, &p.Featured,
+			&p.Audience, &highlights, &p.Image, &p.Note, &p.CreatedAt); err != nil {
 			return nil, err
 		}
 		for _, t := range strings.Split(tags, ",") {
 			if t = strings.TrimSpace(t); t != "" {
 				p.Tags = append(p.Tags, t)
+			}
+		}
+		for _, h := range strings.Split(highlights, "\n") {
+			if h = strings.TrimSpace(h); h != "" {
+				p.Highlights = append(p.Highlights, h)
 			}
 		}
 		out = append(out, p)

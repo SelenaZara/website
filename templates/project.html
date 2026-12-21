@@ -1,0 +1,43 @@
+{{define "content"}}
+<section class="hero">
+  <p class="crumb"><a href="/">Home</a> / <a href="/category/{{.Category.Slug}}">{{.Category.Name}}</a> / {{.Project.Title}}</p>
+  <div class="phero">
+    <div class="pcopy">
+      <h1>{{.Project.Title}}</h1>
+      <p class="lead">{{.Project.Summary}}</p>
+      <div class="ptags">{{if .Project.Audience}}<span class="pill hot">{{.Project.Audience}}</span>{{end}}{{range .Project.Tags}}<span class="pill grey">{{.}}</span>{{end}}</div>
+      {{if .Project.URL}}
+      <a class="btn cyan" href="{{.Project.URL}}" target="_blank" rel="noopener">{{.CTA}}</a>
+      <p class="muted small">Free hosting: the first load can take up to a minute while the app wakes up.</p>
+      {{end}}
+    </div>
+    {{if .Project.Image}}<img class="pimg" src="{{.Project.Image}}" alt="Illustration of {{.Project.Title}}" width="640" height="360">{{end}}
+  </div>
+</section>
+
+{{if .Project.Highlights}}
+<section class="block">
+  <h2>Highlights</h2>
+  <ul class="checks">{{range .Project.Highlights}}<li>{{.}}</li>{{end}}</ul>
+</section>
+{{end}}
+
+{{if .Notes}}
+<aside class="callout">
+  <h2>About this project</h2>
+  {{range .Notes}}<p>{{.}}</p>{{end}}
+</aside>
+{{end}}
+
+{{if .IdeaMailto}}
+<section class="idea">
+  <div>
+    <h2>Have a game idea?</h2>
+    <p>Email me your game idea. I will develop it in the future.</p>
+  </div>
+  <a class="btn cyan" href="{{.IdeaMailto}}">Email me your idea</a>
+</section>
+{{end}}
+
+{{if .JSONLD}}<script type="application/ld+json">{{.JSONLD}}</script>{{end}}
+{{end}}

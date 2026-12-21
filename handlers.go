@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"html/template"
 	"log"
 	"net/http"
 	"net/url"
@@ -26,6 +28,7 @@ type Base struct {
 	Active       string
 	Stats        Stats
 	GoogleVerify string
+	Noindex      bool // true for search results, so Google does not list them
 }
 
 func newBase(title, desc, active string) Base {
@@ -53,8 +56,8 @@ type Tile struct {
 // Card is a project plus its category label, for the Featured section.
 type Card struct {
 	Project
-	Label string
-	Slug  string
+	Label   string
+	CatSlug string
 }
 
 func homeHandler(w http.ResponseWriter, r *http.Request) {
@@ -111,6 +114,10 @@ type ListPage struct {
 	Tags                                               []PageLink
 	Rows                                               []Row
 	Pages                                              []PageLink
+
+	CalloutTitle string       // highlighted box (Research Tools: the UMP background text)
+	Callout      []string     // its paragraphs
+	IdeaMailto   template.URL // "email me your game idea" link, set on the Games page
 }
 
 func categoryHandler(w http.ResponseWriter, r *http.Request) {
@@ -159,7 +166,8 @@ func listing(w http.ResponseWriter, r *http.Request, cat *Category) {
 		if tag != "" && !hasTag(p, tag) {
 			continue
 		}
-		if q != "" && !strings.Contains(strings.ToLower(p.Title+" "+p.Summary+" "+strings.Join(p.Tags, " ")), strings.ToLower(q)) {
+		hay := strings.ToLower(p.Title + " " + p.Summary + " " + p.Audience + " " + strings.Join(p.Tags, " "))
+		if q != "" && !strings.Contains(hay, strings.ToLower(q)) {
 			continue
 		}
 		matched = append(matched, p)
@@ -231,7 +239,9 @@ func listing(w http.ResponseWriter, r *http.Request, cat *Category) {
 		if c, ok := findCategory(p.Category); ok {
 			pill = c.Label
 		}
-		if len(p.Tags) > 0 {
+		if p.Audience != "" {
+			pill = p.Audience
+		} else if len(p.Tags) > 0 {
 			pill = p.Tags[0]
 		}
 		rows = append(rows, Row{p, pill})
@@ -262,14 +272,25 @@ func listing(w http.ResponseWriter, r *http.Request, cat *Category) {
 		pages = append(pages, next)
 	}
 
-	render(w, "category", ListPage{
-		Base:    newBase(heading+" | "+siteName, intro, active),
+	base := newBase(heading+" | "+siteName, intro, active)
+	base.Noindex = cat == nil || q != "" || tag != ""
+
+	lp := ListPage{
+		Base:    base,
 		Heading: heading, Intro: intro, Crumb: crumb, BasePath: basePath,
 		Placeholder: placeholder, Unit: unit,
 		Query: q, Tag: tag, Sort: srt,
 		Total: total, From: from, To: end,
 		Tags: tagLinks, Rows: rows, Pages: pages,
-	})
+	}
+	if cat != nil {
+		lp.CalloutTitle = cat.CalloutTitle
+		lp.Callout = paragraphs(cat.Callout)
+		if cat.Slug == "games" {
+			lp.IdeaMailto = ideaMailto()
+		}
+	}
+	render(w, "category", lp)
 }
 
 func hasTag(p Project, tag string) bool {
@@ -279,6 +300,82 @@ func hasTag(p Project, tag string) bool {
 		}
 	}
 	return false
+}
+
+// ---------- a single project's page ----------
+
+type ProjectPage struct {
+	Base
+	Project    Project
+	Category   Category
+	Notes      []string
+	CTA        string       // button text: "Play now" or "Launch app"
+	IdeaMailto template.URL // set for games
+	JSONLD     template.JS  // structured data for Google
+}
+
+func projectHandler(w http.ResponseWriter, r *http.Request) {
+	cat, ok := findCategory(r.PathValue("slug"))
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	slug := r.PathValue("project")
+	var found *Project
+	for _, p := range allProjects() {
+		if p.Category == cat.Slug && p.Slug != "" && p.Slug == slug {
+			pp := p
+			found = &pp
+			break
+		}
+	}
+	if found == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	cta := "Launch app"
+	var idea template.URL
+	if cat.Slug == "games" {
+		cta = "Play now"
+		idea = ideaMailto()
+	}
+	render(w, "project", ProjectPage{
+		Base:       newBase(found.Title+" | "+siteName, found.Summary, cat.Slug),
+		Project:    *found,
+		Category:   cat,
+		Notes:      paragraphs(found.Note),
+		CTA:        cta,
+		IdeaMailto: idea,
+		JSONLD:     projectJSONLD(siteBase(r), cat, *found),
+	})
+}
+
+// projectJSONLD describes the project to Google as structured data.
+func projectJSONLD(base string, cat Category, p Project) template.JS {
+	appCategory := "UtilitiesApplication"
+	switch cat.Slug {
+	case "games":
+		appCategory = "GameApplication"
+	case "research-tools":
+		appCategory = "EducationalApplication"
+	}
+	m := map[string]any{
+		"@context":            "https://schema.org",
+		"@type":               "SoftwareApplication",
+		"name":                p.Title,
+		"description":         p.Summary,
+		"url":                 base + p.Path(),
+		"applicationCategory": appCategory,
+		"operatingSystem":     "Web browser",
+		"offers":              map[string]any{"@type": "Offer", "price": "0", "priceCurrency": "MYR"},
+		"author":              map[string]any{"@type": "Person", "name": siteName},
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return ""
+	}
+	return template.JS(string(b))
 }
 
 // ---------- money + about ----------

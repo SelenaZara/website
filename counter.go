@@ -46,8 +46,7 @@ func randomID() string {
 // A "visit" = a visitor with no activity for 30+ minutes comes back.
 func countVisits(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if db != nil && r.Method == http.MethodGet &&
-			!strings.HasPrefix(r.URL.Path, "/static/") && r.URL.Path != "/healthz" {
+		if db != nil && r.Method == http.MethodGet && countable(r) {
 			id := ""
 			if c, err := r.Cookie("vid"); err == nil && len(c.Value) == 32 {
 				id = c.Value
@@ -60,6 +59,24 @@ func countVisits(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// countable is false for files, health checks, the sitemap/robots files and bots, so they do not inflate the numbers.
+func countable(r *http.Request) bool {
+	p := r.URL.Path
+	if strings.HasPrefix(p, "/static/") || p == "/healthz" || p == "/robots.txt" || p == "/sitemap.xml" {
+		return false
+	}
+	ua := strings.ToLower(r.UserAgent())
+	if ua == "" {
+		return false
+	}
+	for _, w := range []string{"bot", "crawl", "spider", "slurp", "preview", "curl", "wget", "monitor", "uptime"} {
+		if strings.Contains(ua, w) {
+			return false
+		}
+	}
+	return true
 }
 
 func touchVisitor(id string) {

@@ -25,13 +25,27 @@ const (
 var pages = map[string]*template.Template{}
 
 func loadTemplates() {
-	for _, name := range []string{"home", "category", "money", "about"} {
+	for _, name := range []string{"home", "category", "money", "about", "project"} {
 		pages[name] = template.Must(template.ParseFS(templateFS, "templates/base.html", "templates/"+name+".html"))
+	}
+}
+
+// attachLogos looks for static/logos/<slug>.(svg|png|webp|jpg) and uses it on the Money guides when found.
+func attachLogos() {
+	for i := range moneyGuides {
+		for _, ext := range []string{".svg", ".png", ".webp", ".jpg"} {
+			p := "static/logos/" + moneyGuides[i].Slug + ext
+			if _, err := fs.Stat(staticFS, p); err == nil {
+				moneyGuides[i].Logo = "/" + p
+				break
+			}
+		}
 	}
 }
 
 func main() {
 	loadTemplates()
+	attachLogos()
 	initDB()
 
 	mux := http.NewServeMux()
@@ -43,6 +57,7 @@ func main() {
 	mux.HandleFunc("GET /about", aboutHandler)
 	mux.HandleFunc("GET /search", searchHandler)
 	mux.HandleFunc("GET /category/{slug}", categoryHandler)
+	mux.HandleFunc("GET /category/{slug}/{project}", projectHandler)
 	mux.HandleFunc("GET /robots.txt", robotsHandler)
 	mux.HandleFunc("GET /sitemap.xml", sitemapHandler)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })

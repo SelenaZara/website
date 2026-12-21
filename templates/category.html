@@ -5,8 +5,15 @@
     <p class="lead">{{.Intro}}</p>
 </section>
 
+{{if .Callout}}
+<aside class="callout">
+    <h2>{{.CalloutTitle}}</h2>
+    {{range .Callout}}<p>{{.}}</p>{{end}}
+</aside>
+{{end}}
+
 <form class="filters" method="get" action="{{.BasePath}}">
-    <input type="search" name="q" value="{{.Query}}" placeholder="{{.Placeholder}}" aria-label="{{.PlaceHolder}}">
+    <input type="search" name="q" value="{{.Query}}" placeholder="{{.Placeholder}}" aria-label="{{.Placeholder}}">
     {{if .Tag}}<input type="hidden" name="tag" value="{{.Tag}}">{{end}}
     <select name="sort" onchange="this.form.submit()" aria-label="Sort">
         <option value="newest" {{if eq .Sort "newest"}}selected{{end}}>Newest first</option>
@@ -16,7 +23,7 @@
 </form>
 
 {{if .Tags}}
-<div class="tags">
+<div class="chips">
     {{range .Tags}}<a class="chip {{if .Current}}on{{end}}" href="{{.URL}}">{{.Label}}</a>{{end}}
 </div>
 {{end}}
@@ -27,9 +34,10 @@
 <ul class="list">
     {{range .Rows}}
     <li>
-        <a href="{{.URL}}" target="_blank" rel="noopener">
-            <span class="rtext"><strong>{{.Title}}</strong><span>{{.Summary}}</span></<span class="pill">{{.Pill}}</span>
-            <time>{{.CreatedAt.Format "2 Jan 2006"}}</time>
+        <a href="{{.Href}}"{{if .External}} target="_blank" rel="noopener"{{end}}>
+            {{if .Image}}<img class="row-thumb" src="{{.Image}}" alt="Illustration of {{.Title}}" width="112" height="63" loading="lazy">{{else}}<span class="row-thumb ph" aria-hidden="true"></span>{{end}}
+            <span class="rtext"><strong>{{.Title}}</strong><span>{{.Summary}}</span></span>
+            <span class="pill">{{.Pill}}</span>
         </a>
     </li>
     {{end}}
@@ -45,5 +53,15 @@
     {{else}}<a class="pg" href="{{.URL}}">{{.Label}}</a>{{end}}
     {{end}}
 </nav>
+{{end}}
+
+{{if .IdeaMailto}}
+<section class="idea">
+    <div>
+        <h2>Have a game idea?</h2>
+        <p>Email me your game idea. I will develop it in the future.</p>
+    </div>
+    <a class="btn cyan" href="{{.IdeaMailto}}">Email me your idea</a>
+</section>
 {{end}}
 {{end}}

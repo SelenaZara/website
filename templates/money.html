@@ -10,7 +10,7 @@
 <section class="guides">
     {{range .Guides}}
     <article class="guide">
-        <header><h2>{{.Name}}</h2>{{if .Tag}}<span class="pill">{{.Tag}}</span>{{end}}</header>
+        <header><h2 class="brandline">{{template "logo" .}}<span>{{.Name}}</span></h2>{{if .Tag}}<span class="pill">{{.Tag}}</span>{{end}}</header>
         {{if .Badge}}<span class="pill">{{.Badge}}</span>{{end}}
         <ol class="steps">{{range .Steps}}<li>{{.}}</li>{{end}}</ol>
         {{if .Code}}<div class="codebox"><span>My referral code</span><strong>{{.Code}}</strong></div>{{end}}

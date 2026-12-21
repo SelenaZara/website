@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{.Title}}</title>
         <meta name="description" content="{{.Description}}">
+        {{if .Noindex}}<meta name="robots" content="noindex">{{end}}
         {{if .GoogleVerify}}<meta name="google-site-verification" content="{{.GoogleVerify}}">{{end}}
         <meta property="og:title" content="{{.Title}}">
         <meta property="og:description" content="{{.Description}}">
@@ -55,3 +56,5 @@
 </section>{{end}}
 
 {{define "disclosure"}}<p class="disclosure">Disclosure: these are referral links. I may earn a reward if you sign up, at no extra cost to you. Rewards, amounts and conditions are set by each app and can change, so check the app’s own terms.</p>{{end}}
+
+{{define "logo"}}{{if .Logo}}<img class="brand-logo" src="{{.Logo}}" alt="" width="40" height="40">{{else}}<span class="brand-logo fallback fb-{{.Slug}}" aria-hidden="true">{{.Initial}}</span>{{end}}{{end}}
