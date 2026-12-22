@@ -1,5 +1,6 @@
 package main
 
+/* Author: Farah Nadia binti Mohd Shokkan */
 import (
 	"embed"
 	"html/template"
@@ -18,7 +19,7 @@ var staticFS embed.FS
 const (
 	siteName     = "Selena Zara"
 	coffeeURL    = "https://buymeacoffee.com/selenazara"
-	githubURL    = "https://github.com/SelenaZara/my-public-website"
+	githubURL    = "https://github.com/SelenaZara"
 	contactEmail = "selenazara200@gmail.com"
 )
 
