@@ -1,6 +1,6 @@
 package main
 
-/*Author: Farah Nadia binti Mohd Shokkan                                                                                                                               */
+/* Author: Farah Nadia binti Mohd Shokkan */
 import (
 	"embed"
 	"html/template"
